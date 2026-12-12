@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan #{{ scan.id }} — File Integrity Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1>Scan #{{ scan.id }}</h1>
+<p><strong>Baseline:</strong> {% if baseline %}#{{ baseline.id }} {{ baseline.name }}{% else %}#{{ scan.baseline_id }}{% endif %} &nbsp;|&nbsp; <strong>Scanned:</strong> <code>{{ scan.root }}</code> &nbsp;|&nbsp; <strong>When:</strong> {{ scan.created_at }}</p>
+
+<div class="card">
+<p class="score grade-{{ scan.grade|lower }}">{{ scan.score }}/100 — Grade {{ scan.grade }}</p>
+<p><strong>Added:</strong> {{ scan.added }} &nbsp;|&nbsp; <strong>Modified:</strong> {{ scan.modified }} &nbsp;|&nbsp; <strong>Deleted:</strong> {{ scan.deleted }}</p>
+<p><a href="{{ url_for('view_scan_md', scan_id=scan.id) }}">Download Markdown report</a></p>
+</div>
+
+<div class="card">
+<h2>Changes</h2>
+{% if scan.changes %}
+<table>
+<tr><th>Path</th><th>Type</th><th>Severity</th><th>Old SHA-256</th><th>New SHA-256</th></tr>
+{% for c in scan.changes %}
+<tr>
+<td class="mono">{{ c.path }}</td><td>{{ c.type }}</td>
+<td class="sev-{{ c.severity }}">{{ c.severity }}</td>
+<td class="mono">{{ c.old_sha256[:12] if c.old_sha256 else '—' }}</td>
+<td class="mono">{{ c.new_sha256[:12] if c.new_sha256 else '—' }}</td>
+</tr>
+{% endfor %}
+</table>
+<p><strong>What to do:</strong> investigate critical/high changes first. A changed config, script, key, or password file can mean a compromise. If every change is expected, create a fresh baseline so the next scan compares against the new, trusted state.</p>
+{% else %}
+<p>No changes detected. Every file matches the baseline.</p>
+{% endif %}
+</div>
+
+<p><a href="{{ url_for('index') }}">← Back to home</a></p>
+<footer>
+<img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+<p>BY: KADIM Mohamed — File Integrity Monitor</p>
+</footer>
+</body>
+</html>

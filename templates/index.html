@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>File Integrity Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1>File Integrity Monitor</h1>
+<p>Baseline a directory you own, then scan it later to find files that were <strong>added</strong>, <strong>modified</strong>, or <strong>deleted</strong>. Only SHA-256 hashes are stored — never file contents.</p>
+<div class="warn"><strong>Legal warning:</strong> only monitor systems and directories you own or have written permission to test.</div>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<div class="card">
+<h2>Create a baseline</h2>
+<form method="post" action="{{ url_for('baseline') }}">
+<label for="directory">Directory to monitor</label>
+<input type="text" id="directory" name="directory" placeholder="/home/user/my-website" required>
+<label for="name">Baseline name (optional)</label>
+<input type="text" id="name" name="name" placeholder="my-website">
+<label for="excludes">Extra exclusions, one glob per line (optional)</label>
+<textarea id="excludes" name="excludes" rows="3" placeholder="*.log&#10;cache/*"></textarea>
+<p>Default exclusions: <code>*.log</code>, <code>*.tmp</code>, <code>*.db</code>, <code>__pycache__/*</code>, <code>.git/*</code>, <code>node_modules/*</code>, <code>.venv/*</code>, <code>*.pyc</code>.</p>
+<button type="submit">Create baseline</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Try a demo</h2>
+{% for key, demo in demos.items() %}
+<form method="post" action="{{ url_for('demo') }}" style="display:inline">
+<input type="hidden" name="demo" value="{{ key }}">
+<button type="submit">{{ demo.title }}</button>
+</form>
+<p>{{ demo.description }}</p>
+{% endfor %}
+</div>
+
+<div class="card">
+<h2>Baselines</h2>
+{% if baselines %}
+<table>
+<tr><th>ID</th><th>Name</th><th>Files</th><th>Directory</th><th>Created</th><th></th></tr>
+{% for b in baselines %}
+<tr>
+<td>{{ b.id }}</td><td>{{ b.name }}</td><td>{{ b.file_count }}</td>
+<td class="mono">{{ b.root }}</td><td>{{ b.created_at[:19] }}</td>
+<td><a href="{{ url_for('view_baseline', baseline_id=b.id) }}">Open</a></td>
+</tr>
+{% endfor %}
+</table>
+{% else %}<p>No baselines yet.</p>{% endif %}
+</div>
+
+<div class="card">
+<h2>Scan history</h2>
+{% if scans %}
+<table>
+<tr><th>ID</th><th>Baseline</th><th>Score</th><th>Grade</th><th>Added</th><th>Modified</th><th>Deleted</th><th>When</th><th></th></tr>
+{% for s in scans %}
+<tr>
+<td>{{ s.id }}</td><td>#{{ s.baseline_id }}</td>
+<td>{{ s.score }}/100</td><td class="grade-{{ s.grade|lower }}">{{ s.grade }}</td>
+<td>{{ s.added }}</td><td>{{ s.modified }}</td><td>{{ s.deleted }}</td>
+<td>{{ s.created_at[:19] }}</td>
+<td><a href="{{ url_for('view_scan', scan_id=s.id) }}">Report</a></td>
+</tr>
+{% endfor %}
+</table>
+{% else %}<p>No scans yet.</p>{% endif %}
+</div>
+
+<footer>
+<img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+<p>BY: KADIM Mohamed — File Integrity Monitor</p>
+</footer>
+</body>
+</html>

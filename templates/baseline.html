@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baseline #{{ baseline.id }} — File Integrity Monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1>Baseline #{{ baseline.id }} — {{ baseline.name }}</h1>
+<p><strong>Directory:</strong> <code>{{ baseline.root }}</code></p>
+<p><strong>Files:</strong> {{ baseline.file_count }} &nbsp;|&nbsp; <strong>Created:</strong> {{ baseline.created_at }}</p>
+
+<div class="card">
+<h2>Scan now</h2>
+<form method="post" action="{{ url_for('scan', baseline_id=baseline.id) }}">
+<label for="directory">Directory to scan (leave empty to scan the baseline directory)</label>
+<input type="text" id="directory" name="directory" placeholder="{{ baseline.root }}">
+<button type="submit">Scan against this baseline</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Files in this baseline</h2>
+<table>
+<tr><th>Path</th><th>Size</th><th>SHA-256</th></tr>
+{% for path, entry in baseline.entries|dictsort %}
+<tr><td class="mono">{{ path }}</td><td>{{ entry.size }}</td><td class="mono">{{ entry.sha256[:16] if entry.sha256 else 'unreadable' }}…</td></tr>
+{% endfor %}
+</table>
+</div>
+
+{% if scans %}
+<div class="card">
+<h2>Scans of this baseline</h2>
+<table>
+<tr><th>ID</th><th>Score</th><th>Grade</th><th>Added</th><th>Modified</th><th>Deleted</th><th>When</th><th></th></tr>
+{% for s in scans %}
+<tr>
+<td>{{ s.id }}</td><td>{{ s.score }}/100</td><td class="grade-{{ s.grade|lower }}">{{ s.grade }}</td>
+<td>{{ s.added }}</td><td>{{ s.modified }}</td><td>{{ s.deleted }}</td>
+<td>{{ s.created_at[:19] }}</td>
+<td><a href="{{ url_for('view_scan', scan_id=s.id) }}">Report</a></td>
+</tr>
+{% endfor %}
+</table>
+</div>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">← Back to home</a></p>
+<footer>
+<img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature">
+<p>BY: KADIM Mohamed — File Integrity Monitor</p>
+</footer>
+</body>
+</html>
